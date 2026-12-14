@@ -1,0 +1,79 @@
+{
+  "format": "tree-mindmap",
+  "schemaVersion": 1,
+  "version": 10,
+  "updatedAt": "2026-12-14T08:33:01.238Z",
+  "root": {
+    "id": "n7dt67vj",
+    "text": "思维导图",
+    "collapsed": false,
+    "children": [
+      {
+        "id": "n8ho8ux4",
+        "text": "tree",
+        "collapsed": false,
+        "children": [
+          {
+            "id": "n8wyddw1",
+            "text": "调研",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "nk5k6wx2",
+            "text": "设计",
+            "collapsed": false,
+            "children": [
+              {
+                "id": "ntzf251k",
+                "text": "新节点",
+                "collapsed": false,
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "ni157uf3",
+            "text": "实现",
+            "collapsed": false,
+            "children": [
+              {
+                "id": "n3bpx5h1m",
+                "text": "项目",
+                "collapsed": false,
+                "children": [],
+                "type": "code",
+                "path": "~/tree"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ncifad6i",
+        "text": "浏览",
+        "collapsed": false,
+        "children": [
+          {
+            "id": "nnt9snrf",
+            "text": "方向键切换选中节点",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "n90ymjkg",
+            "text": "拖拽空白处平移",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "na8okjhh",
+            "text": "⌘/Ctrl + 滚轮缩放",
+            "collapsed": false,
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

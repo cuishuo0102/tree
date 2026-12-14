@@ -1,0 +1,125 @@
+{
+  "format": "tree-mindmap",
+  "schemaVersion": 1,
+  "version": 4,
+  "updatedAt": "2026-12-14T08:14:26.031Z",
+  "root": {
+    "id": "n7dt67vj",
+    "text": "思维导图",
+    "collapsed": false,
+    "children": [
+      {
+        "id": "n8ho8ux4",
+        "text": "tree",
+        "collapsed": false,
+        "children": [
+          {
+            "id": "n8wyddw1",
+            "text": "调研",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "nk5k6wx2",
+            "text": "设计",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "ni157uf3",
+            "text": "折叠后显示隐藏节点数",
+            "collapsed": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n4u8m279",
+        "text": "复制 / 剪切 / 粘贴",
+        "collapsed": false,
+        "children": [
+          {
+            "id": "nleb88n5",
+            "text": "⌘/Ctrl + C 复制子树",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "n4fri9l6",
+            "text": "⌘/Ctrl + X 剪切子树",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "n0ie2ny7",
+            "text": "⌘/Ctrl + V 粘贴为子节点",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "n6ssks98",
+            "text": "剪贴板为应用内共享",
+            "collapsed": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "n2c7jdee",
+        "text": "编辑节点",
+        "collapsed": false,
+        "children": [
+          {
+            "id": "ndt9riqa",
+            "text": "双击或 F2 进入编辑",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "n5ql99bb",
+            "text": "Tab 新建子节点",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "ni1ocq0c",
+            "text": "Enter 新建同级节点",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "nyh2apnd",
+            "text": "Delete 删除子树",
+            "collapsed": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "ncifad6i",
+        "text": "浏览",
+        "collapsed": false,
+        "children": [
+          {
+            "id": "nnt9snrf",
+            "text": "方向键切换选中节点",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "n90ymjkg",
+            "text": "拖拽空白处平移",
+            "collapsed": false,
+            "children": []
+          },
+          {
+            "id": "na8okjhh",
+            "text": "⌘/Ctrl + 滚轮缩放",
+            "collapsed": false,
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,885 @@
+.mm-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f6f6f3;
+  color: #2f2f33;
+}
+
+.mm-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- 画布 ---------- */
+.mm-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mm-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.mm-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.mm-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mm-edges path {
+  fill: none;
+  stroke: #d5d5cc;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* ---------- 节点 ---------- */
+.mm-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #33333a;
+  background: #ffffff;
+  border: 1px solid #e4e4dc;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(30, 30, 30, 0.05);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+}
+
+.mm-node:hover {
+  border-color: #cfcfc5;
+}
+
+.mm-node.is-selected {
+  border-color: #4c6ef5;
+  box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.13);
+}
+
+.mm-node.is-root {
+  color: #fbfbf9;
+  background: #2f2f34;
+  border-color: #2f2f34;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(30, 30, 30, 0.16);
+}
+
+.mm-node.is-root.is-selected {
+  border-color: #4c6ef5;
+  box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.2);
+}
+
+.mm-node.is-collapsed {
+  border-style: dashed;
+}
+
+.mm-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mm-input {
+  width: 100%;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 13.5px;
+  color: #2f2f33;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #4c6ef5;
+  border-radius: 5px;
+  outline: none;
+}
+
+/* 折叠按钮：贴在节点右侧 */
+.mm-toggle {
+  position: absolute;
+  right: -11px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: #8a8a80;
+  background: #ffffff;
+  border: 1px solid #deded4;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.mm-toggle:hover {
+  color: #4c6ef5;
+  border-color: #b9c2f2;
+}
+
+.mm-node.is-collapsed .mm-toggle {
+  color: #4c6ef5;
+  border-color: #c3cbf3;
+}
+
+/* ---------- 版本 / 保存状态 ---------- */
+.mm-chip {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #8b8b81;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+
+.mm-chip:hover {
+  color: #4a4a44;
+  background: #efefe9;
+  border-color: #e4e4da;
+}
+
+.mm-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a8b0a4;
+}
+
+.mm-chip.is-saved .mm-chip-dot {
+  background: #7bbf8a;
+}
+
+.mm-chip.is-saving .mm-chip-dot {
+  background: #d9b25f;
+}
+
+.mm-chip.is-error .mm-chip-dot,
+.mm-chip.is-error {
+  color: #b4544a;
+}
+
+.mm-chip.is-error .mm-chip-dot {
+  background: #cb6a60;
+}
+
+/* ---------- 提示 ---------- */
+.mm-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  padding: 7px 15px;
+  font-size: 12.5px;
+  color: #3a3a34;
+  background: #ffffff;
+  border: 1px solid #e4e4da;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(30, 30, 30, 0.08);
+  pointer-events: none;
+}
+
+/* ---------- 版本历史面板 ---------- */
+.mm-panel {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 320px;
+  background: #fbfbf8;
+  border-left: 1px solid #e8e8df;
+}
+
+.mm-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid #eeeee6;
+}
+
+.mm-panel-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2f2f33;
+}
+
+.mm-panel-head p {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #9a9a8f;
+}
+
+.mm-panel-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  color: #9a9a8f;
+  background: transparent;
+  border: 1px solid #e8e8df;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mm-panel-close:hover {
+  color: #4a4a42;
+  border-color: #d8d8cc;
+}
+
+.mm-panel-empty {
+  margin: 0;
+  padding: 24px 16px;
+  font-size: 12.5px;
+  color: #9a9a8f;
+  text-align: center;
+}
+
+.mm-version-list {
+  flex: 1;
+  margin: 0;
+  padding: 10px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mm-version-list li {
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #ecece3;
+  border-radius: 8px;
+}
+
+.mm-version-list li + li {
+  margin-top: 8px;
+}
+
+.mm-version-list li.is-current {
+  border-color: #c3cbf3;
+  background: #f6f8ff;
+}
+
+.mm-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mm-version-row + .mm-version-row {
+  margin-top: 8px;
+}
+
+.mm-version-row strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #3a3a40;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-version-row time {
+  font-size: 11px;
+  color: #a2a297;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-tag {
+  margin-right: auto;
+  padding: 1px 7px;
+  font-size: 10px;
+  color: #4c6ef5;
+  background: #eef1ff;
+  border-radius: 999px;
+}
+
+.mm-version-meta {
+  font-size: 11.5px;
+  color: #9a9a8f;
+}
+
+.mm-version-row button {
+  padding: 3px 10px;
+  font-size: 11.5px;
+  color: #5b5b52;
+  background: #faf9f5;
+  border: 1px solid #e6e5db;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mm-version-row button:hover:not(:disabled) {
+  color: #2f2f33;
+  border-color: #cfcfc2;
+}
+
+.mm-version-row button:disabled {
+  color: #bcbcb2;
+  cursor: not-allowed;
+}
+
+/* ---------- 设置按钮 ---------- */
+.mm-gear {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #8b8b81;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+
+.mm-gear:hover,
+.mm-gear:focus-visible {
+  color: #4a4a44;
+  background: #efefe9;
+  border-color: #e4e4da;
+  outline: none;
+}
+
+.mm-gear svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- 设置面板（居中浮层） ---------- */
+.mm-settings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 10;
+  width: min(680px, calc(100% - 64px));
+  height: min(520px, calc(100% - 64px));
+  background: #fbfbf8;
+  border: 1px solid #e8e8df;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(30, 30, 30, 0.16);
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+}
+
+.mm-settings-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mm-settings-tabs {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 118px;
+  padding: 10px 8px;
+  border-right: 1px solid #eeeee6;
+}
+
+.mm-settings-tab {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #6f6f66;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+
+.mm-settings-tab:hover {
+  color: #33332f;
+  background: #f2f2ec;
+}
+
+.mm-settings-tab.is-active {
+  color: #3b55c9;
+  background: #eef1ff;
+  border-color: #dde3fb;
+}
+
+.mm-settings-content {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* ---------- 节点类型：本地代码 ---------- */
+.mm-node.is-code {
+  background: #f7f9ff;
+  border-color: #d9e1fa;
+}
+
+.mm-node.is-code .mm-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.mm-node.is-code::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 2px;
+  background: #4c6ef5;
+}
+
+.mm-node.is-code.is-selected {
+  border-color: #4c6ef5;
+}
+
+/* ---------- 右键菜单 ---------- */
+.mm-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 168px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e6e6dd;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(30, 30, 30, 0.14);
+}
+
+.mm-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  color: #3a3a34;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mm-menu-item:hover,
+.mm-menu-item.is-active {
+  background: #f3f3ec;
+}
+
+.mm-menu-item.is-danger {
+  color: #b4544a;
+}
+
+.mm-menu-item.is-danger:hover {
+  background: #fdf0ef;
+}
+
+.mm-menu-sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: #eeeee6;
+}
+
+.mm-menu-sub-trigger {
+  position: relative;
+}
+
+.mm-menu-arrow {
+  font-size: 10px;
+  color: #a2a297;
+}
+
+.mm-submenu {
+  position: absolute;
+  top: -6px;
+  left: 100%;
+  min-width: 136px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e6e6dd;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(30, 30, 30, 0.14);
+}
+
+.mm-menu-check {
+  font-size: 11px;
+  color: #4c6ef5;
+}
+
+/* ---------- 路径输入弹窗 ---------- */
+.mm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(246, 246, 243, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+.mm-modal {
+  width: min(460px, calc(100vw - 48px));
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e8e8df;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(30, 30, 30, 0.18);
+}
+
+.mm-modal-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2f2f33;
+}
+
+.mm-modal-hint {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: #8b8b81;
+}
+
+.mm-modal-input {
+  width: 100%;
+  padding: 9px 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: #2f2f33;
+  background: #faf9f5;
+  border: 1px solid #e2e2d8;
+  border-radius: 8px;
+  outline: none;
+}
+
+.mm-modal-input:focus {
+  background: #ffffff;
+  border-color: #4c6ef5;
+}
+
+.mm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.mm-modal-actions button {
+  padding: 7px 14px;
+  font-size: 12.5px;
+  color: #5b5b52;
+  background: #faf9f5;
+  border: 1px solid #e6e5db;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mm-modal-actions button:hover {
+  color: #2f2f33;
+  border-color: #cfcfc2;
+}
+
+.mm-btn-primary {
+  color: #ffffff !important;
+  background: #4c6ef5 !important;
+  border-color: #4c6ef5 !important;
+}
+
+.mm-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- 设置：编辑器列表 ---------- */
+.mm-setting-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f2f33;
+}
+
+.mm-setting-hint {
+  margin: 0 0 14px;
+  font-size: 11.5px;
+  color: #8f8f85;
+}
+
+.mm-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mm-editor-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e8e8df;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.mm-editor-option:hover:not(:disabled) {
+  border-color: #cfcfc2;
+}
+
+.mm-editor-option.is-selected {
+  background: #f6f8ff;
+  border-color: #b9c6f7;
+}
+
+.mm-editor-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mm-editor-radio {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #cfcfc4;
+  border-radius: 50%;
+}
+
+.mm-editor-option.is-selected .mm-editor-radio {
+  border-color: #4c6ef5;
+  background: radial-gradient(circle, #4c6ef5 0 4px, transparent 4.5px);
+}
+
+.mm-editor-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mm-editor-info strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #33332f;
+}
+
+.mm-editor-info code {
+  overflow: hidden;
+  font-size: 11px;
+  color: #8f8f85;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mm-setting-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mm-setting-actions .mm-btn-primary {
+  padding: 7px 16px;
+  font-size: 12.5px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mm-setting-current {
+  font-size: 11.5px;
+  color: #9a9a8f;
+}
+
+/* ---------- 节点类型：组激活节点 ---------- */
+.mm-node.is-group {
+  background: #f2fbf5;
+  border-color: #cfe8d8;
+}
+
+.mm-node.is-group::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3f9d6a;
+}
+
+.mm-node.is-group.is-selected {
+  border-color: #4c6ef5;
+}
+
+/* ---------- 布局配置弹窗 ---------- */
+.mm-layout-modal {
+  width: min(580px, calc(100vw - 48px));
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.mm-segmented {
+  display: inline-flex;
+  margin-bottom: 14px;
+  padding: 3px;
+  background: #f3f3ec;
+  border-radius: 8px;
+}
+
+.mm-segmented button {
+  padding: 6px 14px;
+  font-size: 12.5px;
+  color: #6f6f66;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mm-segmented button.is-active {
+  color: #2f2f33;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(30, 30, 30, 0.08);
+}
+
+.mm-layout-preview {
+  display: flex;
+  width: 100%;
+  max-height: 220px;
+  margin-bottom: 14px;
+  background: #fafaf6;
+  border: 1px solid #e3e3d9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mm-layout-region {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px;
+}
+
+.mm-layout-region-name {
+  max-width: 100%;
+  font-size: 12px;
+  color: #3a3a40;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-layout-region-meta {
+  font-size: 10.5px;
+  color: #9a9a8f;
+}
+
+.mm-layout-children {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-layout-children li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: #fafaf6;
+  border: 1px solid #eeeade;
+  border-radius: 7px;
+}
+
+.mm-layout-child-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: #3a3a40;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-layout-weight {
+  width: 64px;
+  padding: 4px 6px;
+  font-size: 12px;
+  color: #2f2f33;
+  background: #ffffff;
+  border: 1px solid #e2e2d8;
+  border-radius: 6px;
+  outline: none;
+}
+
+.mm-layout-weight:focus {
+  border-color: #4c6ef5;
+}
+
+.mm-layout-percent {
+  width: 44px;
+  text-align: right;
+  font-size: 11.5px;
+  color: #8f8f85;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-layout-empty {
+  margin: 0 0 8px;
+  padding: 20px;
+  font-size: 12.5px;
+  color: #9a9a8f;
+  text-align: center;
+  background: #fafaf6;
+  border: 1px dashed #e3e3d9;
+  border-radius: 10px;
+}
